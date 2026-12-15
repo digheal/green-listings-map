@@ -76,6 +76,9 @@ SVG_STYLE = """
 .scatter-label { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3.5px; stroke-linejoin: round; }
 .leader-line { stroke: var(--c-muted); stroke-width: 1; opacity: 0.75; }
 .track-label { font-size: 12px; font-weight: 500; fill: var(--c-text); }
+.col-head { font-size: 12px; font-weight: 600; fill: var(--c-text); }
+.bar-lbl { font-size: 11.5px; font-weight: 600; fill: var(--c-text); }
+.bar-lbl.fast { fill: var(--c-battery); }
 .range-line { stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
 .range-line.issued { stroke: var(--c-battery); }
 .range-line.comp { stroke: var(--c-heat); }
@@ -534,84 +537,85 @@ def build_stacking(data):
 
 
 def build_turnaround(data):
-    rows = data["turnaround"]
-    pad_l, pad_r, pad_t = 208, 28, 80
-    plot_w = SVG_WIDTH - pad_l - pad_r
-    row_h = 52
-    plot_h = row_h * len(rows)
-    base_y = pad_t + plot_h
-    max_days = 600
+    by_label = {r["label"]: r for r in data["turnaround"]}
+    ordered = [
+        ("Heat pump (electrical)", by_label["Heat pump — electrical"], False),
+        ("Solar (electrical)", by_label["Solar — electrical (EW / SolarAPP+)"], False),
+        ("Solar (building)", by_label["Solar — building (S-prefix / OTC)"], True),
+        ("Heat pump (building)", by_label["Heat pump — building"], False),
+    ]
 
-    def x_pos(d):
-        return pad_l + (d / max_days) * plot_w
+    col1_x, col1_w, col1_max = 192, 170, 65
+    col2_x, col2_w, col2_max = 390, 210, 300
+    bar_h = 16
 
-    parts = []
-    for d, label in ((0, "0d"), (180, "180d (6 mo)"), (365, "365d (1 yr)"), (540, "540d")):
-        x = x_pos(d)
-        cls = "axis-base" if d == 0 else ("anno-line" if d == 365 else "axis-grid")
-        anchor = "start" if d == 0 else "middle"
-        parts.append(f'<line class="{cls}" x1="{x:.1f}" x2="{x:.1f}" y1="{pad_t - 4}" y2="{base_y}" />')
-        parts.append(f'<text class="axis-label" x="{x:.1f}" y="{base_y + 16}" text-anchor="{anchor}">{label}</text>')
+    parts = [
+        f'<text class="col-head" x="{col1_x}" y="86">Time to approve</text>',
+        f'<text class="anno-sub" x="{col1_x}" y="101">Filing → Issued</text>',
+        f'<text class="col-head" x="{col2_x}" y="86">Total time to finish</text>',
+        f'<text class="anno-sub" x="{col2_x}" y="101">Filing → Completed</text>',
+    ]
 
-    parts.append(
-        f'<text class="axis-title" x="{pad_l + plot_w / 2:.1f}" y="{base_y + 34}" text-anchor="middle">'
-        f'Calendar days from filing (dot = median, end tick = 90th percentile)</text>'
-    )
+    y = 118
+    row_ys = []
+    for label, row, divider_before in ordered:
+        if divider_before:
+            div_y = y - 10
+            parts.append(
+                f'<line class="axis-grid" x1="20" x2="{SVG_WIDTH - 20}" y1="{div_y}" y2="{div_y}" />'
+            )
+            y += 8
 
-    for i, r in enumerate(rows):
-        y_top = pad_t + i * row_h
-        y_iss = y_top + 17
-        y_cmp = y_top + 34
+        row_ys.append(y)
+        cy = y + bar_h / 2
+        parts.append(f'<text class="track-label" x="20" y="{cy + 4:.1f}">{esc(label)}</text>')
 
-        if i > 0:
-            parts.append(f'<line class="axis-grid" x1="20" x2="{SVG_WIDTH - pad_r}" y1="{y_top:.1f}" y2="{y_top:.1f}" />')
+        iss = row["issued_median_days"]
+        if iss == 0:
+            parts.append(f'<circle cx="{col1_x}" cy="{cy:.1f}" r="4.5" fill="var(--c-battery)" />')
+            parts.append(
+                f'<text class="bar-lbl fast" x="{col1_x + 10}" y="{cy + 4:.1f}">Same day</text>'
+            )
+        else:
+            w1 = max(2.0, (iss / col1_max) * col1_w)
+            parts.append(
+                f'<rect x="{col1_x}" y="{y}" width="{w1:.1f}" height="{bar_h}" rx="4" fill="var(--c-battery)" />'
+            )
+            parts.append(
+                f'<text class="bar-lbl" x="{col1_x + w1 + 7:.1f}" y="{cy + 4:.1f}">{iss} days</text>'
+            )
 
-        split = r["label"].split(" (")
-        main_label = split[0]
-        sub_text = f'({split[1].replace(")", "")}, n={fmt(r["count"])})' if len(split) > 1 else f'(n={fmt(r["count"])})'
-
-        parts.append(f'<text class="track-label" x="{pad_l - 12}" y="{y_iss + 2:.1f}" text-anchor="end">{esc(main_label)}</text>')
-        parts.append(f'<text class="anno-sub" x="{pad_l - 12}" y="{y_cmp + 1:.1f}" text-anchor="end">{esc(sub_text)}</text>')
-
-        x_iss_med = x_pos(r["issued_median_days"])
-        x_iss_p90 = x_pos(r["issued_p90_days"])
-        parts.append(f'<line class="range-line issued" x1="{x_pos(0):.1f}" x2="{x_iss_p90:.1f}" y1="{y_iss:.1f}" y2="{y_iss:.1f}" />')
-        if r["issued_p90_days"] > r["issued_median_days"]:
-            parts.append(f'<line class="range-cap issued" x1="{x_iss_p90:.1f}" x2="{x_iss_p90:.1f}" y1="{y_iss - 4:.1f}" y2="{y_iss + 4:.1f}" />')
-        parts.append(f'<circle class="range-dot issued" cx="{x_iss_med:.1f}" cy="{y_iss:.1f}" r="4.2" />')
-        iss_txt = (
-            "0d instant"
-            if r["issued_p90_days"] == 0
-            else f'{r["issued_median_days"]}d med · {r["issued_p90_days"]}d p90'
-        )
-        parts.append(f'<text class="range-text" x="{x_iss_p90 + 7:.1f}" y="{y_iss + 4:.1f}">{iss_txt}</text>')
-
-        x_cmp_med = x_pos(r["completed_median_days"])
-        x_cmp_p90 = x_pos(r["completed_p90_days"])
-        parts.append(f'<line class="range-line comp" x1="{x_pos(0):.1f}" x2="{x_cmp_p90:.1f}" y1="{y_cmp:.1f}" y2="{y_cmp:.1f}" />')
-        parts.append(f'<line class="range-cap comp" x1="{x_cmp_p90:.1f}" x2="{x_cmp_p90:.1f}" y1="{y_cmp - 4:.1f}" y2="{y_cmp + 4:.1f}" />')
-        parts.append(f'<circle class="range-dot comp" cx="{x_cmp_med:.1f}" cy="{y_cmp:.1f}" r="4.2" />')
-        cmp_anchor = "end" if r["completed_p90_days"] > 470 else "start"
-        cmp_x = x_cmp_p90 - 4 if r["completed_p90_days"] > 470 else x_cmp_p90 + 7
-        cmp_y = y_cmp - 6 if r["completed_p90_days"] > 470 else y_cmp + 4
+        cmp_days = row["completed_median_days"]
+        w2 = max(2.0, (cmp_days / col2_max) * col2_w)
         parts.append(
-            f'<text class="range-text" x="{cmp_x:.1f}" y="{cmp_y:.1f}" text-anchor="{cmp_anchor}">'
-            f'{r["completed_median_days"]}d med · {r["completed_p90_days"]}d p90</text>'
+            f'<rect x="{col2_x}" y="{y}" width="{w2:.1f}" height="{bar_h}" rx="4" fill="var(--c-heat)" />'
+        )
+        parts.append(
+            f'<text class="bar-lbl" x="{col2_x + w2 + 7:.1f}" y="{cy + 4:.1f}">{cmp_days} days</text>'
         )
 
-    legend_y = base_y + 58
-    parts.append(render_legend([
-        {"color": "var(--c-battery)", "label": "Filed → Issued"},
-        {"color": "var(--c-heat)", "label": "Filed → Completed"},
-    ], legend_y))
+        y += 34
 
-    height = legend_y + 20
+    top_line = row_ys[0] - 6
+    bot_line = row_ys[-1] + bar_h + 6
+    parts.insert(4, f'<line class="axis-base" x1="{col1_x}" x2="{col1_x}" y1="{top_line}" y2="{bot_line}" />')
+    parts.insert(5, f'<line class="axis-base" x1="{col2_x}" x2="{col2_x}" y1="{top_line}" y2="{bot_line}" />')
+
+    note_svg, note_end_y = render_note(
+        "Typical wait = median across permits filed 2022–2026. Wait times can run much longer "
+        "for building permits: 1 in 10 waited about 6 months (176–182 days) just for approval.",
+        bot_line + 24,
+    )
+    parts.append(note_svg)
+    height = note_end_y + 22
+
     return wrap_svg(
-        title="Permit turnaround times by filing track (2022–2026)",
-        subtitle="Calendar days from filing to issuance and final completion",
+        title="How long residential permits take (2022–2026)",
+        subtitle="Typical (median) wait time from filing, by permit type",
         aria_label=(
-            "Horizontal range chart showing instant 0-day issuance for electrical permits versus "
-            "16 to 42 median days and up to 182 days at the 90th percentile for building permits"
+            "Side-by-side horizontal bar chart showing same-day approval for electrical permits "
+            "(finishing in 43 to 59 days) compared with 16 to 42 days for approval and 112 to 209 days "
+            "to finish for building permits"
         ),
         height=height,
         body="".join(parts),
