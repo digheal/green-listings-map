@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="theme-chart" viewBox="0 0 620 408" role="img" aria-label="Stacked bar chart of residential solar and battery permits from 2015 to 2026 showing battery attachment jumping from 13% in 2023 to 79% in 2025 and 2026">
+  <title>Residential solar &amp; battery permits by year</title>
+  <defs>
+    <style>.theme-chart {
+  --c-card: var(--card, #ffffff);
+  --c-text: var(--text, #1b1a18);
+  --c-muted: var(--muted, #69645c);
+  --c-line: var(--line, #e6e2da);
+  --c-solar: var(--solar, #d99526);
+  --c-battery: var(--battery, #3b82c4);
+  --c-battery-deep: var(--battery-deep, #1d5594);
+  --c-heat: var(--heat, #1f9d6b);
+  --c-heat-deep: var(--heat-deep, #0d6e52);
+  --c-heat-soft: var(--heat-soft, #76c7a1);
+  --c-heat-muted: var(--heat-muted, #c7c4bc);
+  --c-serif: var(--serif, "Newsreader", Georgia, serif);
+  --c-sans: var(--sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--c-sans);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .theme-chart {
+    --c-card: var(--card, #24221f);
+    --c-text: var(--text, #f0ede7);
+    --c-muted: var(--muted, #a19a90);
+    --c-line: var(--line, #36332e);
+    --c-solar: var(--solar, #ebb144);
+    --c-battery: var(--battery, #60a5e8);
+    --c-battery-deep: var(--battery-deep, #3b82d6);
+    --c-heat: var(--heat, #4cc38a);
+    --c-heat-deep: var(--heat-deep, #1e8260);
+    --c-heat-soft: var(--heat-soft, #93e2ba);
+    --c-heat-muted: var(--heat-muted, #58544d);
+  }
+}
+.chart-title { font-family: var(--c-serif); font-size: 19px; font-weight: 500; fill: var(--c-text); letter-spacing: -0.01em; }
+.chart-sub { font-size: 13px; fill: var(--c-muted); }
+.axis-base { stroke: var(--c-line); stroke-width: 1.2; }
+.axis-grid { stroke: var(--c-line); stroke-width: 0.8; stroke-dasharray: 2 3; }
+.axis-label { font-size: 11.5px; fill: var(--c-muted); }
+.axis-title { font-size: 11.5px; fill: var(--c-muted); }
+.stack-head { font-size: 12.5px; font-weight: 600; fill: var(--c-text); }
+.stack-val { font-weight: 600; fill: var(--c-text); }
+.bar-val { font-size: 11.5px; font-weight: 600; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
+.bar-val.battery-val { fill: var(--c-battery); }
+.anno-line { stroke: var(--c-muted); stroke-width: 1.1; stroke-dasharray: 4 3; opacity: 0.8; }
+.anno-text { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
+.anno-sub { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
+.scatter-dot { fill: var(--c-heat); stroke: var(--c-card); stroke-width: 1.4; }
+.scatter-dot.muted { fill: var(--c-muted); opacity: 0.48; stroke: none; }
+.scatter-label { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3.5px; stroke-linejoin: round; }
+.leader-line { stroke: var(--c-muted); stroke-width: 1; opacity: 0.75; }
+.track-label { font-size: 12px; font-weight: 500; fill: var(--c-text); }
+.range-line { stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
+.range-line.issued { stroke: var(--c-battery); }
+.range-line.comp { stroke: var(--c-heat); }
+.range-cap { stroke-width: 1.8; }
+.range-cap.issued { stroke: var(--c-battery); }
+.range-cap.comp { stroke: var(--c-heat); }
+.range-dot.issued { fill: var(--c-battery); }
+.range-dot.comp { fill: var(--c-heat); }
+.range-text { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
+.legend-text { font-size: 12.5px; fill: var(--c-muted); }
+.legend-val { font-weight: 600; fill: var(--c-text); }
+.chart-note { font-size: 12px; fill: var(--c-muted); }</style>
+    <pattern id="hatch-solar-2026" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--c-card)" stroke-width="2.2" stroke-opacity="0.55" /></pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="619" height="407" rx="16" fill="var(--c-card)" stroke="var(--c-line)" />
+  <text class="chart-title" x="20" y="36">Residential solar &amp; battery permits by year</text>
+  <text class="chart-sub" x="20" y="56">Issued or completed San Francisco permits, 2015–2026</text>
+  <line class="axis-base" x1="54" x2="596" y1="284.0" y2="284.0" /><text class="axis-label" x="46" y="288.0" text-anchor="end">0</text><line class="axis-grid" x1="54" x2="596" y1="233.3" y2="233.3" /><text class="axis-label" x="46" y="237.3" text-anchor="end">300</text><line class="axis-grid" x1="54" x2="596" y1="182.5" y2="182.5" /><text class="axis-label" x="46" y="186.5" text-anchor="end">600</text><line class="axis-grid" x1="54" x2="596" y1="131.8" y2="131.8" /><text class="axis-label" x="46" y="135.8" text-anchor="end">900</text><line class="anno-line" x1="421.7" x2="421.7" y1="92" y2="284" /><text class="anno-text" x="415.7" y="88" text-anchor="end">NEM 3.0 (Apr 2023) →</text><rect x="62.6" y="142.3" width="28.0" height="141.7" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="76.6" y="302" text-anchor="middle">2015</text><rect x="107.8" y="159.7" width="28.0" height="124.3" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="107.8" y="159.5" width="28.0" height="1.0" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="107.8" y="159.4" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="121.8" y="302" text-anchor="middle">2016</text><rect x="152.9" y="153.0" width="28.0" height="131.0" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="152.9" y="149.7" width="28.0" height="3.2" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="166.9" y="302" text-anchor="middle">2017</text><rect x="198.1" y="157.4" width="28.0" height="126.6" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="198.1" y="150.1" width="28.0" height="7.3" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="198.1" y="149.7" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="212.1" y="302" text-anchor="middle">2018</text><rect x="243.2" y="155.7" width="28.0" height="128.3" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="243.2" y="144.2" width="28.0" height="11.5" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="243.2" y="143.7" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="257.2" y="302" text-anchor="middle">2019</text><rect x="288.4" y="178.3" width="28.0" height="105.7" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="288.4" y="159.7" width="28.0" height="18.6" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="288.4" y="159.5" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="302.4" y="302" text-anchor="middle">2020</text><rect x="333.6" y="189.5" width="28.0" height="94.5" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="333.6" y="171.0" width="28.0" height="18.4" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="333.6" y="170.7" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="347.6" y="302" text-anchor="middle">2021</text><rect x="378.8" y="167.0" width="28.0" height="117.0" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="378.8" y="147.4" width="28.0" height="19.6" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="378.8" y="146.4" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="axis-label" x="392.8" y="302" text-anchor="middle">2022</text><rect x="423.9" y="156.3" width="28.0" height="127.7" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="423.9" y="137.2" width="28.0" height="19.1" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="423.9" y="136.4" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="bar-val battery-val" x="437.9" y="130.4" text-anchor="middle">13%</text><text class="axis-label" x="437.9" y="302" text-anchor="middle">2023</text><rect x="469.1" y="238.5" width="28.0" height="45.5" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="469.1" y="186.9" width="28.0" height="51.6" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="469.1" y="185.9" width="28.0" height="1.0" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="bar-val battery-val" x="483.1" y="179.9" text-anchor="middle">53%</text><text class="axis-label" x="483.1" y="302" text-anchor="middle">2024</text><rect x="514.2" y="249.0" width="28.0" height="35.0" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="514.2" y="120.3" width="28.0" height="128.7" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="514.2" y="114.2" width="28.0" height="6.1" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><text class="bar-val battery-val" x="528.2" y="108.2" text-anchor="middle">79%</text><text class="axis-label" x="528.2" y="302" text-anchor="middle">2025</text><rect x="559.4" y="262.0" width="28.0" height="22.0" fill="var(--c-solar)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="559.4" y="179.8" width="28.0" height="82.2" fill="var(--c-battery)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="559.4" y="171.7" width="28.0" height="8.1" fill="var(--c-battery-deep)" stroke="var(--c-card)" stroke-width="0.6" rx="1" /><rect x="559.4" y="171.7" width="28.0" height="112.3" fill="url(#hatch-solar-2026)" rx="1" /><text class="bar-val battery-val" x="573.4" y="165.7" text-anchor="middle">79%*</text><text class="axis-label" x="573.4" y="302" text-anchor="middle">2026*</text><text class="anno-sub" x="528.2" y="94.2" text-anchor="middle">Share w/ battery</text><rect x="20" y="319" width="9" height="9" rx="2" fill="var(--c-solar)" /><text class="legend-text" x="34" y="328">Solar only</text><rect x="124" y="319" width="9" height="9" rx="2" fill="var(--c-battery)" /><text class="legend-text" x="138" y="328">Solar + battery</text><rect x="262" y="319" width="9" height="9" rx="2" fill="var(--c-battery-deep)" /><text class="legend-text" x="276" y="328">Standalone battery</text><text class="chart-note" x="20" y="352"><tspan x="20" dy="0">*2026 is partial through Dec 9: online EW electrical permits stopped Aug 28 (while</tspan><tspan x="20" dy="17">SolarAPP+ permits kept arriving), and pending &quot;filed&quot; permits are excluded. Median</tspan><tspan x="20" dy="17">parsed solar size grew from 4.6 kW in 2022–2023 to 6.0 kW in 2025.</tspan></text>
+</svg>
