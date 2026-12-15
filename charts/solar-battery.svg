@@ -51,6 +51,9 @@
 .scatter-label { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3.5px; stroke-linejoin: round; }
 .leader-line { stroke: var(--c-muted); stroke-width: 1; opacity: 0.75; }
 .track-label { font-size: 12px; font-weight: 500; fill: var(--c-text); }
+.col-head { font-size: 12px; font-weight: 600; fill: var(--c-text); }
+.bar-lbl { font-size: 11.5px; font-weight: 600; fill: var(--c-text); }
+.bar-lbl.fast { fill: var(--c-battery); }
 .range-line { stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
 .range-line.issued { stroke: var(--c-battery); }
 .range-line.comp { stroke: var(--c-heat); }
