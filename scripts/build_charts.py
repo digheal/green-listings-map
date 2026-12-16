@@ -1,8 +1,8 @@
 """
 build_charts.py
 
-Generates five standalone, dark-mode-aware SVG charts from data/clean/chart_data.json
-and saves them into charts/:
+Generates five simple, pandas/matplotlib-style SVG charts from
+data/clean/chart_data.json and saves them into charts/:
 
   charts/solar-battery.svg
   charts/heat-pumps.svg
@@ -18,79 +18,38 @@ Uses only Python's standard library.
 from html import escape
 import json
 from pathlib import Path
-import textwrap
 
 DEFAULT_DATA_PATH = Path("data/clean/chart_data.json")
 DEFAULT_OUT_DIR = Path("charts")
 
-SVG_WIDTH = 620
+SVG_WIDTH = 640
+
+# Standard matplotlib tab10 colors
+C_BLUE = "#1f77b4"
+C_ORANGE = "#ff7f0e"
+C_GREEN = "#2ca02c"
+C_RED = "#d62728"
+C_GRAY = "#7f7f7f"
 
 SVG_STYLE = """
-.theme-chart {
-  --c-card: var(--card, #ffffff);
-  --c-text: var(--text, #1b1a18);
-  --c-muted: var(--muted, #69645c);
-  --c-line: var(--line, #e6e2da);
-  --c-solar: var(--solar, #d99526);
-  --c-battery: var(--battery, #3b82c4);
-  --c-battery-deep: var(--battery-deep, #1d5594);
-  --c-heat: var(--heat, #1f9d6b);
-  --c-heat-deep: var(--heat-deep, #0d6e52);
-  --c-heat-soft: var(--heat-soft, #76c7a1);
-  --c-heat-muted: var(--heat-muted, #c7c4bc);
-  --c-serif: var(--serif, "Newsreader", Georgia, serif);
-  --c-sans: var(--sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-family: var(--c-sans);
-  font-variant-numeric: tabular-nums;
+svg {
+  font-family: "DejaVu Sans", Arial, Helvetica, sans-serif;
+  background: #ffffff;
 }
-@media (prefers-color-scheme: dark) {
-  .theme-chart {
-    --c-card: var(--card, #24221f);
-    --c-text: var(--text, #f0ede7);
-    --c-muted: var(--muted, #a19a90);
-    --c-line: var(--line, #36332e);
-    --c-solar: var(--solar, #ebb144);
-    --c-battery: var(--battery, #60a5e8);
-    --c-battery-deep: var(--battery-deep, #3b82d6);
-    --c-heat: var(--heat, #4cc38a);
-    --c-heat-deep: var(--heat-deep, #1e8260);
-    --c-heat-soft: var(--heat-soft, #93e2ba);
-    --c-heat-muted: var(--heat-muted, #58544d);
-  }
-}
-.chart-title { font-family: var(--c-serif); font-size: 19px; font-weight: 500; fill: var(--c-text); letter-spacing: -0.01em; }
-.chart-sub { font-size: 13px; fill: var(--c-muted); }
-.axis-base { stroke: var(--c-line); stroke-width: 1.2; }
-.axis-grid { stroke: var(--c-line); stroke-width: 0.8; stroke-dasharray: 2 3; }
-.axis-label { font-size: 11.5px; fill: var(--c-muted); }
-.axis-title { font-size: 11.5px; fill: var(--c-muted); }
-.stack-head { font-size: 12.5px; font-weight: 600; fill: var(--c-text); }
-.stack-val { font-weight: 600; fill: var(--c-text); }
-.bar-val { font-size: 11.5px; font-weight: 600; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.bar-val.battery-val { fill: var(--c-battery); }
-.anno-line { stroke: var(--c-muted); stroke-width: 1.1; stroke-dasharray: 4 3; opacity: 0.8; }
-.anno-text { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.anno-sub { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.scatter-dot { fill: var(--c-heat); stroke: var(--c-card); stroke-width: 1.4; }
-.scatter-dot.muted { fill: var(--c-muted); opacity: 0.48; stroke: none; }
-.scatter-label { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3.5px; stroke-linejoin: round; }
-.leader-line { stroke: var(--c-muted); stroke-width: 1; opacity: 0.75; }
-.track-label { font-size: 12px; font-weight: 500; fill: var(--c-text); }
-.col-head { font-size: 12px; font-weight: 600; fill: var(--c-text); }
-.bar-lbl { font-size: 11.5px; font-weight: 600; fill: var(--c-text); }
-.bar-lbl.fast { fill: var(--c-battery); }
-.range-line { stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
-.range-line.issued { stroke: var(--c-battery); }
-.range-line.comp { stroke: var(--c-heat); }
-.range-cap { stroke-width: 1.8; }
-.range-cap.issued { stroke: var(--c-battery); }
-.range-cap.comp { stroke: var(--c-heat); }
-.range-dot.issued { fill: var(--c-battery); }
-.range-dot.comp { fill: var(--c-heat); }
-.range-text { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.legend-text { font-size: 12.5px; fill: var(--c-muted); }
-.legend-val { font-weight: 600; fill: var(--c-text); }
-.chart-note { font-size: 12px; fill: var(--c-muted); }
+.title { font-size: 13px; fill: #000000; }
+.subplot-title { font-size: 11.5px; fill: #000000; }
+.axis-label { font-size: 11px; fill: #000000; }
+.tick-label { font-size: 9.5px; fill: #000000; }
+.spine { fill: none; stroke: #000000; stroke-width: 0.8; }
+.tick { stroke: #000000; stroke-width: 0.8; }
+.grid { stroke: #d3d3d3; stroke-width: 0.7; stroke-dasharray: 3 3; }
+.ref-line { stroke: #555555; stroke-width: 1; stroke-dasharray: 4 3; }
+.anno { font-size: 9px; fill: #333333; }
+.bar-label { font-size: 9px; fill: #000000; }
+.pt-label { font-size: 8.5px; fill: #222222; }
+.legend-box { fill: #ffffff; fill-opacity: 0.9; stroke: #cccccc; stroke-width: 0.8; }
+.legend-text { font-size: 9.5px; fill: #000000; }
+.note { font-size: 8.5px; fill: #555555; }
 """.strip()
 
 
@@ -102,276 +61,243 @@ def fmt(value):
     return f"{int(value):,}"
 
 
-def hatch_pattern(pattern_id):
+def wrap_svg(width, height, title, aria_label, body):
     return (
-        f'<pattern id="{esc(pattern_id)}" width="6" height="6" '
-        f'patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">'
-        f'<line x1="0" y1="0" x2="0" y2="6" stroke="var(--c-card)" '
-        f'stroke-width="2.2" stroke-opacity="0.55" />'
-        f'</pattern>'
-    )
-
-
-def render_legend(items, start_y, x_start=20):
-    """Render an inline SVG legend row with fixed horizontal spacing."""
-    parts = []
-    x = x_start
-    for item in items:
-        label = item["label"]
-        value = item.get("value")
-        parts.append(
-            f'<rect x="{x}" y="{start_y - 9}" width="9" height="9" rx="2" fill="{item["color"]}" />'
-        )
-        if value:
-            parts.append(
-                f'<text class="legend-text" x="{x + 14}" y="{start_y}">'
-                f'{esc(label)} <tspan class="legend-val">{esc(value)}</tspan></text>'
-            )
-            text_chars = len(label) + 1 + len(value)
-        else:
-            parts.append(
-                f'<text class="legend-text" x="{x + 14}" y="{start_y}">{esc(label)}</text>'
-            )
-            text_chars = len(label)
-        x += 14 + round(text_chars * 6.8) + 22
-    return "".join(parts)
-
-
-def render_note(text, start_y, width=82, x=20):
-    """Wrap footnote prose into SVG <text> lines and return (svg_str, next_y)."""
-    lines = textwrap.wrap(text, width=width)
-    tspans = []
-    for idx, line in enumerate(lines):
-        dy = "0" if idx == 0 else "17"
-        tspans.append(f'<tspan x="{x}" dy="{dy}">{esc(line)}</tspan>')
-    svg = f'<text class="chart-note" x="{x}" y="{start_y}">{"".join(tspans)}</text>'
-    return svg, start_y + max(0, len(lines) - 1) * 17
-
-
-def wrap_svg(title, subtitle, aria_label, height, body, defs=""):
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" class="theme-chart" '
-        f'viewBox="0 0 {SVG_WIDTH} {height}" role="img" aria-label="{esc(aria_label)}">\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{esc(aria_label)}">\n'
         f'  <title>{esc(title)}</title>\n'
         f'  <defs>\n'
         f'    <style>{SVG_STYLE}</style>\n'
-        f'    {defs}\n'
         f'  </defs>\n'
-        f'  <rect x="0.5" y="0.5" width="{SVG_WIDTH - 1}" height="{height - 1}" rx="16" '
-        f'fill="var(--c-card)" stroke="var(--c-line)" />\n'
-        f'  <text class="chart-title" x="20" y="36">{esc(title)}</text>\n'
-        f'  <text class="chart-sub" x="20" y="56">{esc(subtitle)}</text>\n'
+        f'  <rect x="0" y="0" width="{width}" height="{height}" fill="#ffffff" />\n'
         f'  {body}\n'
         f'</svg>\n'
     )
 
 
+def render_legend_box(x, y, items, box_width=None):
+    """Render a classic matplotlib rectangular legend box."""
+    row_h = 16
+    pad_x = 8
+    pad_y = 6
+    if box_width is None:
+        max_chars = max(len(item["label"]) for item in items)
+        box_width = pad_x * 2 + 22 + round(max_chars * 5.6)
+    box_h = pad_y * 2 + len(items) * row_h - 3
+    parts = [
+        f'<rect class="legend-box" x="{x:.1f}" y="{y:.1f}" width="{box_width:.1f}" height="{box_h:.1f}" rx="3" />'
+    ]
+    for i, item in enumerate(items):
+        cy = y + pad_y + i * row_h + 6
+        kind = item.get("kind", "rect")
+        if kind == "line":
+            parts.append(
+                f'<line x1="{x + pad_x:.1f}" x2="{x + pad_x + 15:.1f}" y1="{cy:.1f}" y2="{cy:.1f}" '
+                f'stroke="{item["color"]}" stroke-width="1.3" stroke-dasharray="4 3" />'
+            )
+        elif kind == "dot":
+            parts.append(
+                f'<circle cx="{x + pad_x + 7.5:.1f}" cy="{cy:.1f}" r="3.4" '
+                f'fill="{item["color"]}" fill-opacity="0.8" />'
+            )
+        else:
+            parts.append(
+                f'<rect x="{x + pad_x:.1f}" y="{cy - 4:.1f}" width="14" height="8" fill="{item["color"]}" />'
+            )
+        parts.append(
+            f'<text class="legend-text" x="{x + pad_x + 20:.1f}" y="{cy + 3.2:.1f}">{esc(item["label"])}</text>'
+        )
+    return "".join(parts)
+
+
 def build_solar_battery(data):
     rows = [r for r in data["annual"] if r["year"] >= 2015]
-    pad_l, pad_r, pad_t = 54, 24, 98
+    height = 400
+    pad_l, pad_r, pad_t, pad_b = 64, 20, 38, 66
     plot_w = SVG_WIDTH - pad_l - pad_r
-    plot_h = 186
+    plot_h = height - pad_t - pad_b
     base_y = pad_t + plot_h
-    max_y = 1100
+    max_y = 1200
     slot_w = plot_w / len(rows)
-    bar_w = min(28, slot_w * 0.65)
+    bar_w = slot_w * 0.62
 
     def y_pos(v):
         return pad_t + plot_h - (v / max_y) * plot_h
 
-    parts = []
-    for tick in (0, 300, 600, 900):
+    parts = [
+        f'<text class="title" x="{pad_l + plot_w / 2:.1f}" y="22" text-anchor="middle">'
+        f'SF Residential Solar &amp; Battery Permits (2015–2026*)</text>'
+    ]
+
+    for tick in (0, 200, 400, 600, 800, 1000, 1200):
         y = y_pos(tick)
-        cls = "axis-base" if tick == 0 else "axis-grid"
-        parts.append(f'<line class="{cls}" x1="{pad_l}" x2="{SVG_WIDTH - pad_r}" y1="{y:.1f}" y2="{y:.1f}" />')
-        parts.append(f'<text class="axis-label" x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{fmt(tick)}</text>')
+        if 0 < tick < max_y:
+            parts.append(f'<line class="grid" x1="{pad_l}" x2="{pad_l + plot_w}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<line class="tick" x1="{pad_l - 4}" x2="{pad_l}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<text class="tick-label" x="{pad_l - 7}" y="{y + 3.2:.1f}" text-anchor="end">{fmt(tick)}</text>')
 
     idx_2023 = next((i for i, r in enumerate(rows) if r["year"] == 2023), -1)
     if idx_2023 >= 0:
-        x_nem = pad_l + idx_2023 * slot_w + slot_w * 0.14
-        parts.append(f'<line class="anno-line" x1="{x_nem:.1f}" x2="{x_nem:.1f}" y1="{pad_t - 6}" y2="{base_y}" />')
-        parts.append(f'<text class="anno-text" x="{x_nem - 6:.1f}" y="{pad_t - 10}" text-anchor="end">NEM 3.0 (Apr 2023) →</text>')
+        x_nem = pad_l + idx_2023 * slot_w + slot_w * 0.12
+        parts.append(f'<line class="ref-line" x1="{x_nem:.1f}" x2="{x_nem:.1f}" y1="{pad_t}" y2="{base_y}" />')
+        parts.append(
+            f'<text class="anno" x="{x_nem - 5:.1f}" y="{pad_t + 14:.1f}" text-anchor="end">NEM 3.0 (Apr 2023)</text>'
+        )
 
     for i, r in enumerate(rows):
         cx = pad_l + (i + 0.5) * slot_w
         x = cx - bar_w / 2
         acc = 0
         for val, fill in (
-            (r["solar_only"], "var(--c-solar)"),
-            (r["solar_battery"], "var(--c-battery)"),
-            (r["battery_standalone"], "var(--c-battery-deep)"),
+            (r["solar_only"], C_BLUE),
+            (r["solar_battery"], C_ORANGE),
+            (r["battery_standalone"], C_GREEN),
         ):
             if not val:
                 continue
             y_top = y_pos(acc + val)
             y_bot = y_pos(acc)
-            h = max(1.0, y_bot - y_top)
-            parts.append(
-                f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" '
-                f'fill="{fill}" stroke="var(--c-card)" stroke-width="0.6" rx="1" />'
-            )
+            h = max(0.8, y_bot - y_top)
+            parts.append(f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" fill="{fill}" />')
             acc += val
 
-        if r["incomplete"]:
-            y_top = y_pos(acc)
-            h = y_pos(0) - y_top
-            parts.append(
-                f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" '
-                f'fill="url(#hatch-solar-2026)" rx="1" />'
-            )
-
-        if r["year"] >= 2023:
-            pct_label = f'{round(r["solar_battery_pct"])}%{"*" if r["incomplete"] else ""}'
-            parts.append(
-                f'<text class="bar-val battery-val" x="{cx:.1f}" y="{y_pos(acc) - 6:.1f}" '
-                f'text-anchor="middle">{pct_label}</text>'
-            )
-
+        parts.append(f'<line class="tick" x1="{cx:.1f}" x2="{cx:.1f}" y1="{base_y}" y2="{base_y + 4}" />')
         yr_label = f'{r["year"]}*' if r["incomplete"] else str(r["year"])
-        parts.append(f'<text class="axis-label" x="{cx:.1f}" y="{base_y + 18}" text-anchor="middle">{yr_label}</text>')
+        parts.append(f'<text class="tick-label" x="{cx:.1f}" y="{base_y + 15}" text-anchor="middle">{yr_label}</text>')
 
-    idx_2025 = next((i for i, r in enumerate(rows) if r["year"] == 2025), -1)
-    if idx_2025 >= 0:
-        r25 = rows[idx_2025]
-        cx25 = pad_l + (idx_2025 + 0.5) * slot_w
-        tot25 = r25["solar_total"] + r25["battery_standalone"]
-        parts.append(
-            f'<text class="anno-sub" x="{cx25:.1f}" y="{y_pos(tot25) - 20:.1f}" '
-            f'text-anchor="middle">Share w/ battery</text>'
-        )
-
-    legend_y = base_y + 44
-    parts.append(render_legend([
-        {"color": "var(--c-solar)", "label": "Solar only"},
-        {"color": "var(--c-battery)", "label": "Solar + battery"},
-        {"color": "var(--c-battery-deep)", "label": "Standalone battery"},
-    ], legend_y))
-
-    note_svg, note_end_y = render_note(
-        '*2026 is partial through Dec 9: online EW electrical permits stopped Aug 28 '
-        '(while SolarAPP+ permits kept arriving), and pending "filed" permits are excluded. '
-        'Median parsed solar size grew from 4.6 kW in 2022–2023 to 6.0 kW in 2025.',
-        legend_y + 24,
+    parts.append(f'<rect class="spine" x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" />')
+    parts.append(
+        f'<text class="axis-label" x="{pad_l + plot_w / 2:.1f}" y="{base_y + 34}" text-anchor="middle">Year</text>'
     )
-    parts.append(note_svg)
-    height = note_end_y + 22
+    mid_y = pad_t + plot_h / 2
+    parts.append(
+        f'<text class="axis-label" x="18" y="{mid_y:.1f}" text-anchor="middle" '
+        f'transform="rotate(-90 18 {mid_y:.1f})">Permits</text>'
+    )
+
+    parts.append(
+        render_legend_box(
+            pad_l + 10,
+            pad_t + 8,
+            [
+                {"color": C_BLUE, "label": "Solar only"},
+                {"color": C_ORANGE, "label": "Solar + battery"},
+                {"color": C_GREEN, "label": "Standalone battery"},
+            ],
+        )
+    )
+
+    parts.append(
+        f'<text class="note" x="{pad_l}" y="{height - 10}">'
+        f'*2026 partial (through Dec 9; online EW electrical permits stopped Aug 28).</text>'
+    )
 
     return wrap_svg(
-        title="Residential solar & battery permits by year",
-        subtitle="Issued or completed San Francisco permits, 2015–2026",
+        width=SVG_WIDTH,
+        height=height,
+        title="SF Residential Solar & Battery Permits (2015–2026*)",
         aria_label=(
             "Stacked bar chart of residential solar and battery permits from 2015 to 2026 "
-            "showing battery attachment jumping from 13% in 2023 to 79% in 2025 and 2026"
+            "showing solar plus battery permits rising sharply after NEM 3.0 in 2023"
         ),
-        height=height,
         body="".join(parts),
-        defs=hatch_pattern("hatch-solar-2026"),
     )
 
 
 def build_heat_pumps(data):
     rows = [r for r in data["annual"] if r["year"] >= 2015]
-    pad_l, pad_r, pad_t = 50, 24, 96
+    height = 400
+    pad_l, pad_r, pad_t, pad_b = 58, 20, 38, 66
     plot_w = SVG_WIDTH - pad_l - pad_r
-    plot_h = 186
+    plot_h = height - pad_t - pad_b
     base_y = pad_t + plot_h
-    max_y = 360
+    max_y = 350
     slot_w = plot_w / len(rows)
-    bar_w = min(28, slot_w * 0.65)
+    bar_w = slot_w * 0.62
 
     def y_pos(v):
         return pad_t + plot_h - (v / max_y) * plot_h
 
-    parts = []
-    for tick in (0, 100, 200, 300):
+    parts = [
+        f'<text class="title" x="{pad_l + plot_w / 2:.1f}" y="22" text-anchor="middle">'
+        f'SF Residential Heat Pump Permits by Type (2015–2026*)</text>'
+    ]
+
+    for tick in (0, 50, 100, 150, 200, 250, 300, 350):
         y = y_pos(tick)
-        cls = "axis-base" if tick == 0 else "axis-grid"
-        parts.append(f'<line class="{cls}" x1="{pad_l}" x2="{SVG_WIDTH - pad_r}" y1="{y:.1f}" y2="{y:.1f}" />')
-        parts.append(f'<text class="axis-label" x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{fmt(tick)}</text>')
+        if 0 < tick < max_y:
+            parts.append(f'<line class="grid" x1="{pad_l}" x2="{pad_l + plot_w}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<line class="tick" x1="{pad_l - 4}" x2="{pad_l}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<text class="tick-label" x="{pad_l - 7}" y="{y + 3.2:.1f}" text-anchor="end">{fmt(tick)}</text>')
 
     for i, r in enumerate(rows):
         cx = pad_l + (i + 0.5) * slot_w
         x = cx - bar_w / 2
         acc = 0
         for val, fill in (
-            (r["hp_hvac"], "var(--c-heat)"),
-            (r["hp_water_heater"], "var(--c-heat-deep)"),
-            (r["hp_both"], "var(--c-heat-soft)"),
-            (r["hp_unspecified"], "var(--c-heat-muted)"),
+            (r["hp_hvac"], C_BLUE),
+            (r["hp_water_heater"], C_ORANGE),
+            (r["hp_both"], C_GREEN),
+            (r["hp_unspecified"], C_GRAY),
         ):
             if not val:
                 continue
             y_top = y_pos(acc + val)
             y_bot = y_pos(acc)
-            h = max(1.0, y_bot - y_top)
-            parts.append(
-                f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" '
-                f'fill="{fill}" stroke="var(--c-card)" stroke-width="0.6" rx="1" />'
-            )
+            h = max(0.8, y_bot - y_top)
+            parts.append(f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" fill="{fill}" />')
             acc += val
 
-        if r["incomplete"]:
-            y_top = y_pos(acc)
-            h = y_pos(0) - y_top
-            parts.append(
-                f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{h:.1f}" '
-                f'fill="url(#hatch-hp-2026)" rx="1" />'
-            )
-
-        if r["year"] >= 2020:
-            label = f'{r["hp_total"]}*' if r["incomplete"] else str(r["hp_total"])
-            parts.append(
-                f'<text class="bar-val" x="{cx:.1f}" y="{y_pos(acc) - 6:.1f}" text-anchor="middle">{label}</text>'
-            )
-
+        parts.append(f'<line class="tick" x1="{cx:.1f}" x2="{cx:.1f}" y1="{base_y}" y2="{base_y + 4}" />')
         yr_label = f'{r["year"]}*' if r["incomplete"] else str(r["year"])
-        parts.append(f'<text class="axis-label" x="{cx:.1f}" y="{base_y + 18}" text-anchor="middle">{yr_label}</text>')
+        parts.append(f'<text class="tick-label" x="{cx:.1f}" y="{base_y + 15}" text-anchor="middle">{yr_label}</text>')
 
-    ytd25 = next(y for y in data["ytd_jan_aug"] if y["year"] == 2025)
-    ytd26 = next(y for y in data["ytd_jan_aug"] if y["year"] == 2026)
+    parts.append(f'<rect class="spine" x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" />')
     parts.append(
-        f'<text class="anno-text" x="{pad_l + 8}" y="{pad_t + 14}">'
-        f'Jan–Aug pace: {ytd26["hp_jan_aug"]} in 2026 vs. {ytd25["hp_jan_aug"]} in 2025</text>'
+        f'<text class="axis-label" x="{pad_l + plot_w / 2:.1f}" y="{base_y + 34}" text-anchor="middle">Year</text>'
     )
+    mid_y = pad_t + plot_h / 2
     parts.append(
-        f'<text class="anno-sub" x="{pad_l + 8}" y="{pad_t + 29}">'
-        f'Online EW electrical permits stopped after Sept 8, 2026</text>'
+        f'<text class="axis-label" x="18" y="{mid_y:.1f}" text-anchor="middle" '
+        f'transform="rotate(-90 18 {mid_y:.1f})">Permits</text>'
     )
 
-    legend_y = base_y + 44
-    parts.append(render_legend([
-        {"color": "var(--c-heat)", "label": "Space HVAC"},
-        {"color": "var(--c-heat-deep)", "label": "Water heater"},
-        {"color": "var(--c-heat-soft)", "label": "HVAC & water"},
-        {"color": "var(--c-heat-muted)", "label": "Not specified"},
-    ], legend_y))
-
-    note_svg, note_end_y = render_note(
-        "*2026 is partial: EW electrical permits (68% of prior heat pump volume) ended Sept 8, "
-        "and standalone Plumbing/Mechanical (PM/PMW) permits are not in this export.",
-        legend_y + 24,
+    parts.append(
+        render_legend_box(
+            pad_l + 10,
+            pad_t + 8,
+            [
+                {"color": C_BLUE, "label": "Space HVAC"},
+                {"color": C_ORANGE, "label": "Water heater"},
+                {"color": C_GREEN, "label": "HVAC & water"},
+                {"color": C_GRAY, "label": "Not specified"},
+            ],
+        )
     )
-    parts.append(note_svg)
-    height = note_end_y + 22
+
+    parts.append(
+        f'<text class="note" x="{pad_l}" y="{height - 10}">'
+        f'*2026 partial (online EW electrical permits ended Sept 8; standalone PM/PMW permits excluded).</text>'
+    )
 
     return wrap_svg(
-        title="Residential heat pump permits by equipment type",
-        subtitle="Issued or completed San Francisco permits, 2015–2026",
+        width=SVG_WIDTH,
+        height=height,
+        title="SF Residential Heat Pump Permits by Type (2015–2026*)",
         aria_label=(
             "Stacked bar chart of residential heat pump permits from 2015 to 2026 "
-            "broken down into space HVAC, water heating, both, and unspecified"
+            "broken down into space HVAC, water heater, both, and not specified"
         ),
-        height=height,
         body="".join(parts),
-        defs=hatch_pattern("hatch-hp-2026"),
     )
 
 
 def build_neighborhoods(data):
     nbs = data["neighborhoods"]
-    pad_l, pad_r, pad_t = 56, 26, 84
+    height = 420
+    pad_l, pad_r, pad_t, pad_b = 58, 22, 38, 66
     plot_w = SVG_WIDTH - pad_l - pad_r
-    plot_h = 250
+    plot_h = height - pad_t - pad_b
     base_y = pad_t + plot_h
     max_x, max_y = 1800, 120
 
@@ -381,157 +307,204 @@ def build_neighborhoods(data):
     def y_pos(v):
         return pad_t + plot_h - (v / max_y) * plot_h
 
-    parts = []
-    for ty in (0, 30, 60, 90, 120):
+    parts = [
+        f'<text class="title" x="{pad_l + plot_w / 2:.1f}" y="22" text-anchor="middle">'
+        f'Solar vs. Heat Pump Permits by Neighborhood (2003–2026)</text>'
+    ]
+
+    for ty in (0, 20, 40, 60, 80, 100, 120):
         y = y_pos(ty)
-        cls = "axis-base" if ty == 0 else "axis-grid"
-        parts.append(f'<line class="{cls}" x1="{pad_l}" x2="{SVG_WIDTH - pad_r}" y1="{y:.1f}" y2="{y:.1f}" />')
-        parts.append(f'<text class="axis-label" x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{ty}</text>')
+        if 0 < ty < max_y:
+            parts.append(f'<line class="grid" x1="{pad_l}" x2="{pad_l + plot_w}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<line class="tick" x1="{pad_l - 4}" x2="{pad_l}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<text class="tick-label" x="{pad_l - 7}" y="{y + 3.2:.1f}" text-anchor="end">{ty}</text>')
 
-    for tx in (0, 400, 800, 1200, 1600):
+    for tx in (0, 300, 600, 900, 1200, 1500, 1800):
         x = x_pos(tx)
-        if tx > 0:
-            parts.append(f'<line class="axis-grid" x1="{x:.1f}" x2="{x:.1f}" y1="{pad_t}" y2="{base_y}" />')
-        parts.append(f'<text class="axis-label" x="{x:.1f}" y="{base_y + 17}" text-anchor="middle">{fmt(tx)}</text>')
-
-    parts.append(
-        f'<text class="axis-title" x="{(pad_l + SVG_WIDTH - pad_r) / 2:.1f}" y="{base_y + 34}" '
-        f'text-anchor="middle">Solar PV permits (2003–2026)</text>'
-    )
-    mid_y = pad_t + plot_h / 2
-    parts.append(
-        f'<text class="axis-title" x="20" y="{mid_y:.1f}" text-anchor="middle" '
-        f'transform="rotate(-90 20 {mid_y:.1f})">Heat pump permits</text>'
-    )
+        if 0 < tx < max_x:
+            parts.append(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{pad_t}" y2="{base_y}" />')
+        parts.append(f'<line class="tick" x1="{x:.1f}" x2="{x:.1f}" y1="{base_y}" y2="{base_y + 4}" />')
+        parts.append(f'<text class="tick-label" x="{x:.1f}" y="{base_y + 15}" text-anchor="middle">{fmt(tx)}</text>')
 
     total_sol = sum(d["solar"] for d in nbs)
     total_hp = sum(d["heat_pump"] for d in nbs)
     ratio = total_hp / total_sol
     ref_max_solar = min(max_x, max_y / ratio)
     parts.append(
-        f'<line class="anno-line" x1="{x_pos(0):.1f}" y1="{y_pos(0):.1f}" '
+        f'<line class="ref-line" x1="{x_pos(0):.1f}" y1="{y_pos(0):.1f}" '
         f'x2="{x_pos(ref_max_solar):.1f}" y2="{y_pos(ref_max_solar * ratio):.1f}" />'
     )
-    parts.append(
-        f'<text class="anno-sub" x="{x_pos(ref_max_solar) - 6:.1f}" y="{y_pos(ref_max_solar * ratio) + 12:.1f}" '
-        f'text-anchor="end">Citywide avg (~9 HP per 100 solar)</text>'
-    )
-
-    labels = {
-        "West of Twin Peaks": (-8, 4, "end", "West of Twin Peaks", False),
-        "Sunset/Parkside": (-8, 13, "end", "Sunset/Parkside", False),
-        "Bernal Heights": (8, -4, "start", "Bernal Heights", False),
-        "Noe Valley": (8, 8, "start", "Noe Valley", False),
-        "Mission": (-8, 4, "end", "Mission", False),
-        "Castro/Upper Market": (-8, 4, "end", "Castro/Upper Market", False),
-        "Inner Sunset": (8, -3, "start", "Inner Sunset", False),
-        "Outer Richmond": (8, 9, "start", "Outer Richmond", False),
-        "Bayview Hunters Point": (8, 4, "start", "Bayview", False),
-        "Excelsior": (-8, -5, "end", "Excelsior", False),
-        "Oceanview/Merced/Ingleside": (8, 6, "start", "Oceanview (OMI)", False),
-        "Potrero Hill": (-8, 2, "end", "Potrero Hill", False),
-        "Glen Park": (-8, 7, "end", "Glen Park", False),
-        "Financial District/South Beach": (6, -30, "start", "FiDi / South Beach*", True),
-    }
 
     for nb in nbs:
-        if nb["name"] in labels:
-            continue
         parts.append(
-            f'<circle class="scatter-dot muted" cx="{x_pos(nb["solar"]):.1f}" cy="{y_pos(nb["heat_pump"]):.1f}" r="3.2" />'
+            f'<circle cx="{x_pos(nb["solar"]):.1f}" cy="{y_pos(nb["heat_pump"]):.1f}" '
+            f'r="3.8" fill="{C_BLUE}" fill-opacity="0.8" />'
         )
+
+    labels = {
+        "West of Twin Peaks": (-6, -7, "end", "West of Twin Peaks"),
+        "Sunset/Parkside": (-6, 11, "end", "Sunset/Parkside"),
+        "Bernal Heights": (-7, -4, "end", "Bernal Heights"),
+        "Noe Valley": (-7, 4, "end", "Noe Valley"),
+        "Mission": (-6, -4, "end", "Mission"),
+        "Castro/Upper Market": (-6, 3, "end", "Castro/Upper Market"),
+        "Inner Sunset": (6, -2, "start", "Inner Sunset"),
+        "Outer Richmond": (7, 6, "start", "Outer Richmond"),
+        "Bayview Hunters Point": (6, 3, "start", "Bayview"),
+        "Excelsior": (-6, -6, "end", "Excelsior"),
+        "Oceanview/Merced/Ingleside": (6, 7, "start", "OMI"),
+        "Potrero Hill": (-6, 2, "end", "Potrero Hill"),
+        "Financial District/South Beach": (6, 3, "start", "FiDi / South Beach*"),
+    }
 
     for nb in nbs:
         cfg = labels.get(nb["name"])
         if not cfg:
             continue
-        dx, dy, anchor, text, leader = cfg
+        dx, dy, anchor, text = cfg
         cx = x_pos(nb["solar"])
         cy = y_pos(nb["heat_pump"])
-        if leader:
-            parts.append(
-                f'<line class="leader-line" x1="{cx:.1f}" y1="{cy - 4:.1f}" '
-                f'x2="{cx + 4:.1f}" y2="{cy + dy + 3:.1f}" />'
-            )
-        parts.append(f'<circle class="scatter-dot" cx="{cx:.1f}" cy="{cy:.1f}" r="4.2" />')
         parts.append(
-            f'<text class="scatter-label" x="{cx + dx:.1f}" y="{cy + dy:.1f}" '
-            f'text-anchor="{anchor}">{esc(text)}</text>'
+            f'<text class="pt-label" x="{cx + dx:.1f}" y="{cy + dy:.1f}" text-anchor="{anchor}">{esc(text)}</text>'
         )
 
-    note_svg, note_end_y = render_note(
-        "Raw permit counts are not yet normalized by neighborhood housing units. "
-        "*Financial District/South Beach heat pump permits include some large residential/mixed-use "
-        "towers and remaining commercial electrical filings lacking parcel building-use metadata.",
-        base_y + 58,
+    parts.append(f'<rect class="spine" x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" />')
+    parts.append(
+        f'<text class="axis-label" x="{pad_l + plot_w / 2:.1f}" y="{base_y + 34}" text-anchor="middle">'
+        f'Solar PV permits</text>'
     )
-    parts.append(note_svg)
-    height = note_end_y + 22
+    mid_y = pad_t + plot_h / 2
+    parts.append(
+        f'<text class="axis-label" x="18" y="{mid_y:.1f}" text-anchor="middle" '
+        f'transform="rotate(-90 18 {mid_y:.1f})">Heat pump permits</text>'
+    )
+
+    parts.append(
+        render_legend_box(
+            pad_l + plot_w - 196,
+            base_y - 48,
+            [
+                {"kind": "dot", "color": C_BLUE, "label": "Neighborhood"},
+                {"kind": "line", "color": "#555555", "label": "Citywide avg (~9 HP / 100 solar)"},
+            ],
+            box_width=188,
+        )
+    )
+
+    parts.append(
+        f'<text class="note" x="{pad_l}" y="{height - 10}">'
+        f'Raw permit counts (not normalized by housing units). *Includes some mixed-use/commercial electrical filings.</text>'
+    )
 
     return wrap_svg(
-        title="Solar vs. heat pump permits by neighborhood",
-        subtitle="Raw cumulative residential permits (2003–2026); each dot is one neighborhood",
-        aria_label=(
-            "Scatter plot comparing solar PV permits against heat pump permits across San Francisco "
-            "neighborhoods, showing Mission, Castro, Noe Valley, and Bernal Heights ahead on heat pumps "
-            "while Bayview and Excelsior rank much higher on solar"
-        ),
+        width=SVG_WIDTH,
         height=height,
+        title="Solar vs. Heat Pump Permits by Neighborhood (2003–2026)",
+        aria_label=(
+            "Scatter plot of solar PV permits versus heat pump permits across San Francisco neighborhoods "
+            "with a dashed citywide average line"
+        ),
         body="".join(parts),
     )
 
 
+def _render_simple_bar_panel(x0, y0, w, h, title, bars, max_y, ticks, y_label):
+    base_y = y0 + h
+
+    def y_pos(v):
+        return y0 + h - (v / max_y) * h
+
+    parts = [
+        f'<text class="subplot-title" x="{x0 + w / 2:.1f}" y="{y0 - 8}" text-anchor="middle">{esc(title)}</text>'
+    ]
+
+    for tick in ticks:
+        y = y_pos(tick)
+        if 0 < tick < max_y:
+            parts.append(f'<line class="grid" x1="{x0}" x2="{x0 + w}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<line class="tick" x1="{x0 - 4}" x2="{x0}" y1="{y:.1f}" y2="{y:.1f}" />')
+        parts.append(f'<text class="tick-label" x="{x0 - 7}" y="{y + 3.2:.1f}" text-anchor="end">{fmt(tick)}</text>')
+
+    slot_w = w / len(bars)
+    bar_w = min(56.0, slot_w * 0.52)
+    for i, item in enumerate(bars):
+        cx = x0 + (i + 0.5) * slot_w
+        bx = cx - bar_w / 2
+        y_top = y_pos(item["value"])
+        bh = max(1.0, base_y - y_top)
+        parts.append(f'<rect x="{bx:.1f}" y="{y_top:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" fill="{item["color"]}" />')
+        parts.append(
+            f'<text class="bar-label" x="{cx:.1f}" y="{y_top - 5:.1f}" text-anchor="middle">{esc(item["val_label"])}</text>'
+        )
+        parts.append(f'<line class="tick" x1="{cx:.1f}" x2="{cx:.1f}" y1="{base_y}" y2="{base_y + 4}" />')
+        parts.append(f'<text class="tick-label" x="{cx:.1f}" y="{base_y + 15}" text-anchor="middle">{esc(item["label"])}</text>')
+
+    parts.append(f'<rect class="spine" x="{x0}" y="{y0}" width="{w}" height="{h}" />')
+    if y_label:
+        mid_y = y0 + h / 2
+        parts.append(
+            f'<text class="axis-label" x="{x0 - 40}" y="{mid_y:.1f}" text-anchor="middle" '
+            f'transform="rotate(-90 {x0 - 40} {mid_y:.1f})">{esc(y_label)}</text>'
+        )
+    return "".join(parts)
+
+
 def build_stacking(data):
     s = data["stacking"]
-    pad_l, pad_r = 20, 20
-    bar_w = SVG_WIDTH - pad_l - pad_r
-    bar_h = 16
-
+    height = 350
     hp_only = s["hp_addresses"] - s["both_addresses"]
     both_pct = s["hp_with_solar_pct"]
     hp_only_pct = round(100 - both_pct, 1)
-
-    w_both = (s["both_addresses"] / s["hp_addresses"]) * bar_w
-    w_hp_only = bar_w - w_both
-
-    w_sol_first = (s["solar_first"] / s["both_addresses"]) * bar_w
-    w_same = (s["same_year"] / s["both_addresses"]) * bar_w
-    w_hp_first = bar_w - w_sol_first - w_same
 
     p_sol_first = round((100 * s["solar_first"]) / s["both_addresses"])
     p_same = round((100 * s["same_year"]) / s["both_addresses"])
     p_hp_first = 100 - p_sol_first - p_same
 
-    y1 = 92
-    y2 = 160
-
     parts = [
-        f'<text class="stack-head" x="{pad_l}" y="{y1 - 9}">All {fmt(s["hp_addresses"])} heat pump addresses</text>',
-        f'<rect x="{pad_l}" y="{y1}" width="{w_both:.1f}" height="{bar_h}" fill="var(--c-solar)" rx="4" />',
-        f'<rect x="{pad_l + w_both + 2:.1f}" y="{y1}" width="{w_hp_only - 2:.1f}" height="{bar_h}" fill="var(--c-heat)" rx="4" />',
-        f'<text class="axis-label" x="{pad_l}" y="{y1 + bar_h + 17}">Solar + heat pump: '
-        f'<tspan class="stack-val">{fmt(s["both_addresses"])}</tspan> ({both_pct}%)</text>',
-        f'<text class="axis-label" x="{SVG_WIDTH - pad_r}" y="{y1 + bar_h + 17}" text-anchor="end">'
-        f'Heat pump only: <tspan class="stack-val">{fmt(hp_only)}</tspan> ({hp_only_pct}%)</text>',
-        f'<text class="stack-head" x="{pad_l}" y="{y2 - 10}">Sequence among the {fmt(s["both_addresses"])} homes with both</text>',
-        f'<rect x="{pad_l}" y="{y2}" width="{w_sol_first - 1:.1f}" height="{bar_h}" fill="var(--c-solar)" rx="4" />',
-        f'<rect x="{pad_l + w_sol_first + 1:.1f}" y="{y2}" width="{w_same - 2:.1f}" height="{bar_h}" fill="var(--c-battery)" rx="4" />',
-        f'<rect x="{pad_l + w_sol_first + w_same + 1:.1f}" y="{y2}" width="{w_hp_first - 1:.1f}" height="{bar_h}" fill="var(--c-heat)" rx="4" />',
+        f'<text class="title" x="{SVG_WIDTH / 2:.1f}" y="22" text-anchor="middle">'
+        f'Electrification Stacking at the Same Address</text>'
     ]
 
-    legend_y = y2 + bar_h + 26
-    parts.append(render_legend([
-        {"color": "var(--c-solar)", "label": "Solar first", "value": f'{s["solar_first"]} ({p_sol_first}%)'},
-        {"color": "var(--c-battery)", "label": "Same year", "value": f'{s["same_year"]} ({p_same}%)'},
-        {"color": "var(--c-heat)", "label": "Heat pump first", "value": f'{s["hp_first"]} ({p_hp_first}%)'},
-    ], legend_y))
+    parts.append(
+        _render_simple_bar_panel(
+            x0=58,
+            y0=58,
+            w=240,
+            h=236,
+            title=f'All Heat Pump Addresses (n={fmt(s["hp_addresses"])})',
+            bars=[
+                {"label": "Heat pump only", "value": hp_only, "val_label": f"{fmt(hp_only)} ({hp_only_pct}%)", "color": C_BLUE},
+                {"label": "Solar + heat pump", "value": s["both_addresses"], "val_label": f'{fmt(s["both_addresses"])} ({both_pct}%)', "color": C_ORANGE},
+            ],
+            max_y=1000,
+            ticks=(0, 200, 400, 600, 800, 1000),
+            y_label="Addresses",
+        )
+    )
 
-    height = legend_y + 20
+    parts.append(
+        _render_simple_bar_panel(
+            x0=366,
+            y0=58,
+            w=252,
+            h=236,
+            title=f'Order for Homes with Both (n={fmt(s["both_addresses"])})',
+            bars=[
+                {"label": "Solar first", "value": s["solar_first"], "val_label": f'{s["solar_first"]} ({p_sol_first}%)', "color": C_BLUE},
+                {"label": "Same year", "value": s["same_year"], "val_label": f'{s["same_year"]} ({p_same}%)', "color": C_BLUE},
+                {"label": "HP first", "value": s["hp_first"], "val_label": f'{s["hp_first"]} ({p_hp_first}%)', "color": C_BLUE},
+            ],
+            max_y=250,
+            ticks=(0, 50, 100, 150, 200, 250),
+            y_label="",
+        )
+    )
+
     return wrap_svg(
-        title="Electrification stacking at the same address",
-        subtitle=f"{both_pct}% of residential heat pump addresses also pulled a solar PV permit",
-        aria_label="Proportion bars showing 27.7% of heat pump addresses also have solar, with 63% adding solar first",
+        width=SVG_WIDTH,
         height=height,
+        title="Electrification Stacking at the Same Address",
+        aria_label="Two side-by-side bar charts showing 27.7% of heat pump addresses also have solar, with 63% adding solar first",
         body="".join(parts),
     )
 
@@ -539,85 +512,89 @@ def build_stacking(data):
 def build_turnaround(data):
     by_label = {r["label"]: r for r in data["turnaround"]}
     ordered = [
-        ("Heat pump (electrical)", by_label["Heat pump — electrical"], False),
-        ("Solar (electrical)", by_label["Solar — electrical (EW / SolarAPP+)"], False),
-        ("Solar (building)", by_label["Solar — building (S-prefix / OTC)"], True),
-        ("Heat pump (building)", by_label["Heat pump — building"], False),
+        ("Heat pump (electrical)", by_label["Heat pump — electrical"]),
+        ("Solar (electrical)", by_label["Solar — electrical (EW / SolarAPP+)"]),
+        ("Solar (building)", by_label["Solar — building (S-prefix / OTC)"]),
+        ("Heat pump (building)", by_label["Heat pump — building"]),
     ]
 
-    col1_x, col1_w, col1_max = 192, 170, 65
-    col2_x, col2_w, col2_max = 390, 210, 300
-    bar_h = 16
+    height = 360
+    pad_l, pad_r, pad_t, pad_b = 148, 28, 38, 66
+    plot_w = SVG_WIDTH - pad_l - pad_r
+    plot_h = height - pad_t - pad_b
+    base_y = pad_t + plot_h
+    max_x = 250
+
+    def x_pos(v):
+        return pad_l + (v / max_x) * plot_w
 
     parts = [
-        f'<text class="col-head" x="{col1_x}" y="86">Time to approve</text>',
-        f'<text class="anno-sub" x="{col1_x}" y="101">Filing → Issued</text>',
-        f'<text class="col-head" x="{col2_x}" y="86">Total time to finish</text>',
-        f'<text class="anno-sub" x="{col2_x}" y="101">Filing → Completed</text>',
+        f'<text class="title" x="{pad_l + plot_w / 2:.1f}" y="22" text-anchor="middle">'
+        f'Median Permit Turnaround Time (2022–2026)</text>'
     ]
 
-    y = 118
-    row_ys = []
-    for label, row, divider_before in ordered:
-        if divider_before:
-            div_y = y - 10
-            parts.append(
-                f'<line class="axis-grid" x1="20" x2="{SVG_WIDTH - 20}" y1="{div_y}" y2="{div_y}" />'
-            )
-            y += 8
+    for tick in (0, 50, 100, 150, 200, 250):
+        x = x_pos(tick)
+        if 0 < tick < max_x:
+            parts.append(f'<line class="grid" x1="{x:.1f}" x2="{x:.1f}" y1="{pad_t}" y2="{base_y}" />')
+        parts.append(f'<line class="tick" x1="{x:.1f}" x2="{x:.1f}" y1="{base_y}" y2="{base_y + 4}" />')
+        parts.append(f'<text class="tick-label" x="{x:.1f}" y="{base_y + 15}" text-anchor="middle">{tick}</text>')
 
-        row_ys.append(y)
-        cy = y + bar_h / 2
-        parts.append(f'<text class="track-label" x="20" y="{cy + 4:.1f}">{esc(label)}</text>')
+    slot_h = plot_h / len(ordered)
+    bar_h = min(18.0, slot_h * 0.30)
+
+    for i, (label, row) in enumerate(ordered):
+        cy = pad_t + (i + 0.5) * slot_h
+        parts.append(f'<line class="tick" x1="{pad_l - 4}" x2="{pad_l}" y1="{cy:.1f}" y2="{cy:.1f}" />')
+        parts.append(f'<text class="tick-label" x="{pad_l - 7}" y="{cy + 3.2:.1f}" text-anchor="end">{esc(label)}</text>')
 
         iss = row["issued_median_days"]
-        if iss == 0:
-            parts.append(f'<circle cx="{col1_x}" cy="{cy:.1f}" r="4.5" fill="var(--c-battery)" />')
-            parts.append(
-                f'<text class="bar-lbl fast" x="{col1_x + 10}" y="{cy + 4:.1f}">Same day</text>'
-            )
+        y_iss = cy - bar_h - 1
+        if iss > 0:
+            w_iss = (iss / max_x) * plot_w
+            parts.append(f'<rect x="{pad_l}" y="{y_iss:.1f}" width="{w_iss:.1f}" height="{bar_h:.1f}" fill="{C_BLUE}" />')
+            parts.append(f'<text class="bar-label" x="{pad_l + w_iss + 5:.1f}" y="{y_iss + bar_h * 0.72:.1f}">{iss} d</text>')
         else:
-            w1 = max(2.0, (iss / col1_max) * col1_w)
-            parts.append(
-                f'<rect x="{col1_x}" y="{y}" width="{w1:.1f}" height="{bar_h}" rx="4" fill="var(--c-battery)" />'
-            )
-            parts.append(
-                f'<text class="bar-lbl" x="{col1_x + w1 + 7:.1f}" y="{cy + 4:.1f}">{iss} days</text>'
-            )
+            parts.append(f'<rect x="{pad_l}" y="{y_iss:.1f}" width="1.5" height="{bar_h:.1f}" fill="{C_BLUE}" />')
+            parts.append(f'<text class="bar-label" x="{pad_l + 6:.1f}" y="{y_iss + bar_h * 0.72:.1f}">0 d</text>')
 
         cmp_days = row["completed_median_days"]
-        w2 = max(2.0, (cmp_days / col2_max) * col2_w)
-        parts.append(
-            f'<rect x="{col2_x}" y="{y}" width="{w2:.1f}" height="{bar_h}" rx="4" fill="var(--c-heat)" />'
-        )
-        parts.append(
-            f'<text class="bar-lbl" x="{col2_x + w2 + 7:.1f}" y="{cy + 4:.1f}">{cmp_days} days</text>'
-        )
+        y_cmp = cy + 1
+        w_cmp = (cmp_days / max_x) * plot_w
+        parts.append(f'<rect x="{pad_l}" y="{y_cmp:.1f}" width="{w_cmp:.1f}" height="{bar_h:.1f}" fill="{C_ORANGE}" />')
+        parts.append(f'<text class="bar-label" x="{pad_l + w_cmp + 5:.1f}" y="{y_cmp + bar_h * 0.72:.1f}">{cmp_days} d</text>')
 
-        y += 34
-
-    top_line = row_ys[0] - 6
-    bot_line = row_ys[-1] + bar_h + 6
-    parts.insert(4, f'<line class="axis-base" x1="{col1_x}" x2="{col1_x}" y1="{top_line}" y2="{bot_line}" />')
-    parts.insert(5, f'<line class="axis-base" x1="{col2_x}" x2="{col2_x}" y1="{top_line}" y2="{bot_line}" />')
-
-    note_svg, note_end_y = render_note(
-        "Typical wait = median across permits filed 2022–2026. Wait times can run much longer "
-        "for building permits: 1 in 10 waited about 6 months (176–182 days) just for approval.",
-        bot_line + 24,
+    parts.append(f'<rect class="spine" x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" />')
+    parts.append(
+        f'<text class="axis-label" x="{pad_l + plot_w / 2:.1f}" y="{base_y + 34}" text-anchor="middle">'
+        f'Median days from filing</text>'
     )
-    parts.append(note_svg)
-    height = note_end_y + 22
+
+    parts.append(
+        render_legend_box(
+            pad_l + plot_w - 154,
+            pad_t + 8,
+            [
+                {"color": C_BLUE, "label": "Filing to issued"},
+                {"color": C_ORANGE, "label": "Filing to completed"},
+            ],
+            box_width=146,
+        )
+    )
+
+    parts.append(
+        f'<text class="note" x="{pad_l}" y="{height - 10}">'
+        f'Median days across permits filed 2022–2026 (0 d = same-day approval; building p90 approval is 176–182 d).</text>'
+    )
 
     return wrap_svg(
-        title="How long residential permits take (2022–2026)",
-        subtitle="Typical (median) wait time from filing, by permit type",
-        aria_label=(
-            "Side-by-side horizontal bar chart showing same-day approval for electrical permits "
-            "(finishing in 43 to 59 days) compared with 16 to 42 days for approval and 112 to 209 days "
-            "to finish for building permits"
-        ),
+        width=SVG_WIDTH,
         height=height,
+        title="Median Permit Turnaround Time (2022–2026)",
+        aria_label=(
+            "Grouped horizontal bar chart showing median filing-to-issued and filing-to-completed days "
+            "for electrical and building permits"
+        ),
         body="".join(parts),
     )
 

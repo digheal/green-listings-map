@@ -1,75 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="theme-chart" viewBox="0 0 620 222" role="img" aria-label="Proportion bars showing 27.7% of heat pump addresses also have solar, with 63% adding solar first">
-  <title>Electrification stacking at the same address</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="350" viewBox="0 0 640 350" role="img" aria-label="Two side-by-side bar charts showing 27.7% of heat pump addresses also have solar, with 63% adding solar first">
+  <title>Electrification Stacking at the Same Address</title>
   <defs>
-    <style>.theme-chart {
-  --c-card: var(--card, #ffffff);
-  --c-text: var(--text, #1b1a18);
-  --c-muted: var(--muted, #69645c);
-  --c-line: var(--line, #e6e2da);
-  --c-solar: var(--solar, #d99526);
-  --c-battery: var(--battery, #3b82c4);
-  --c-battery-deep: var(--battery-deep, #1d5594);
-  --c-heat: var(--heat, #1f9d6b);
-  --c-heat-deep: var(--heat-deep, #0d6e52);
-  --c-heat-soft: var(--heat-soft, #76c7a1);
-  --c-heat-muted: var(--heat-muted, #c7c4bc);
-  --c-serif: var(--serif, "Newsreader", Georgia, serif);
-  --c-sans: var(--sans, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-family: var(--c-sans);
-  font-variant-numeric: tabular-nums;
+    <style>svg {
+  font-family: "DejaVu Sans", Arial, Helvetica, sans-serif;
+  background: #ffffff;
 }
-@media (prefers-color-scheme: dark) {
-  .theme-chart {
-    --c-card: var(--card, #24221f);
-    --c-text: var(--text, #f0ede7);
-    --c-muted: var(--muted, #a19a90);
-    --c-line: var(--line, #36332e);
-    --c-solar: var(--solar, #ebb144);
-    --c-battery: var(--battery, #60a5e8);
-    --c-battery-deep: var(--battery-deep, #3b82d6);
-    --c-heat: var(--heat, #4cc38a);
-    --c-heat-deep: var(--heat-deep, #1e8260);
-    --c-heat-soft: var(--heat-soft, #93e2ba);
-    --c-heat-muted: var(--heat-muted, #58544d);
-  }
-}
-.chart-title { font-family: var(--c-serif); font-size: 19px; font-weight: 500; fill: var(--c-text); letter-spacing: -0.01em; }
-.chart-sub { font-size: 13px; fill: var(--c-muted); }
-.axis-base { stroke: var(--c-line); stroke-width: 1.2; }
-.axis-grid { stroke: var(--c-line); stroke-width: 0.8; stroke-dasharray: 2 3; }
-.axis-label { font-size: 11.5px; fill: var(--c-muted); }
-.axis-title { font-size: 11.5px; fill: var(--c-muted); }
-.stack-head { font-size: 12.5px; font-weight: 600; fill: var(--c-text); }
-.stack-val { font-weight: 600; fill: var(--c-text); }
-.bar-val { font-size: 11.5px; font-weight: 600; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.bar-val.battery-val { fill: var(--c-battery); }
-.anno-line { stroke: var(--c-muted); stroke-width: 1.1; stroke-dasharray: 4 3; opacity: 0.8; }
-.anno-text { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.anno-sub { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.scatter-dot { fill: var(--c-heat); stroke: var(--c-card); stroke-width: 1.4; }
-.scatter-dot.muted { fill: var(--c-muted); opacity: 0.48; stroke: none; }
-.scatter-label { font-size: 11.5px; font-weight: 500; fill: var(--c-text); paint-order: stroke; stroke: var(--c-card); stroke-width: 3.5px; stroke-linejoin: round; }
-.leader-line { stroke: var(--c-muted); stroke-width: 1; opacity: 0.75; }
-.track-label { font-size: 12px; font-weight: 500; fill: var(--c-text); }
-.col-head { font-size: 12px; font-weight: 600; fill: var(--c-text); }
-.bar-lbl { font-size: 11.5px; font-weight: 600; fill: var(--c-text); }
-.bar-lbl.fast { fill: var(--c-battery); }
-.range-line { stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
-.range-line.issued { stroke: var(--c-battery); }
-.range-line.comp { stroke: var(--c-heat); }
-.range-cap { stroke-width: 1.8; }
-.range-cap.issued { stroke: var(--c-battery); }
-.range-cap.comp { stroke: var(--c-heat); }
-.range-dot.issued { fill: var(--c-battery); }
-.range-dot.comp { fill: var(--c-heat); }
-.range-text { font-size: 11px; fill: var(--c-muted); paint-order: stroke; stroke: var(--c-card); stroke-width: 3px; stroke-linejoin: round; }
-.legend-text { font-size: 12.5px; fill: var(--c-muted); }
-.legend-val { font-weight: 600; fill: var(--c-text); }
-.chart-note { font-size: 12px; fill: var(--c-muted); }</style>
-    
+.title { font-size: 13px; fill: #000000; }
+.subplot-title { font-size: 11.5px; fill: #000000; }
+.axis-label { font-size: 11px; fill: #000000; }
+.tick-label { font-size: 9.5px; fill: #000000; }
+.spine { fill: none; stroke: #000000; stroke-width: 0.8; }
+.tick { stroke: #000000; stroke-width: 0.8; }
+.grid { stroke: #d3d3d3; stroke-width: 0.7; stroke-dasharray: 3 3; }
+.ref-line { stroke: #555555; stroke-width: 1; stroke-dasharray: 4 3; }
+.anno { font-size: 9px; fill: #333333; }
+.bar-label { font-size: 9px; fill: #000000; }
+.pt-label { font-size: 8.5px; fill: #222222; }
+.legend-box { fill: #ffffff; fill-opacity: 0.9; stroke: #cccccc; stroke-width: 0.8; }
+.legend-text { font-size: 9.5px; fill: #000000; }
+.note { font-size: 8.5px; fill: #555555; }</style>
   </defs>
-  <rect x="0.5" y="0.5" width="619" height="221" rx="16" fill="var(--c-card)" stroke="var(--c-line)" />
-  <text class="chart-title" x="20" y="36">Electrification stacking at the same address</text>
-  <text class="chart-sub" x="20" y="56">27.7% of residential heat pump addresses also pulled a solar PV permit</text>
-  <text class="stack-head" x="20" y="83">All 1,173 heat pump addresses</text><rect x="20" y="92" width="160.7" height="16" fill="var(--c-solar)" rx="4" /><rect x="182.7" y="92" width="417.3" height="16" fill="var(--c-heat)" rx="4" /><text class="axis-label" x="20" y="125">Solar + heat pump: <tspan class="stack-val">325</tspan> (27.7%)</text><text class="axis-label" x="600" y="125" text-anchor="end">Heat pump only: <tspan class="stack-val">848</tspan> (72.3%)</text><text class="stack-head" x="20" y="150">Sequence among the 325 homes with both</text><rect x="20" y="160" width="363.1" height="16" fill="var(--c-solar)" rx="4" /><rect x="385.1" y="160" width="133.6" height="16" fill="var(--c-battery)" rx="4" /><rect x="520.7" y="160" width="79.3" height="16" fill="var(--c-heat)" rx="4" /><rect x="20" y="193" width="9" height="9" rx="2" fill="var(--c-solar)" /><text class="legend-text" x="34" y="202">Solar first <tspan class="legend-val">204 (63%)</tspan></text><rect x="199" y="193" width="9" height="9" rx="2" fill="var(--c-battery)" /><text class="legend-text" x="213" y="202">Same year <tspan class="legend-val">76 (23%)</tspan></text><rect x="357" y="193" width="9" height="9" rx="2" fill="var(--c-heat)" /><text class="legend-text" x="371" y="202">Heat pump first <tspan class="legend-val">45 (14%)</tspan></text>
+  <rect x="0" y="0" width="640" height="350" fill="#ffffff" />
+  <text class="title" x="320.0" y="22" text-anchor="middle">Electrification Stacking at the Same Address</text><text class="subplot-title" x="178.0" y="50" text-anchor="middle">All Heat Pump Addresses (n=1,173)</text><line class="tick" x1="54" x2="58" y1="294.0" y2="294.0" /><text class="tick-label" x="51" y="297.2" text-anchor="end">0</text><line class="grid" x1="58" x2="298" y1="246.8" y2="246.8" /><line class="tick" x1="54" x2="58" y1="246.8" y2="246.8" /><text class="tick-label" x="51" y="250.0" text-anchor="end">200</text><line class="grid" x1="58" x2="298" y1="199.6" y2="199.6" /><line class="tick" x1="54" x2="58" y1="199.6" y2="199.6" /><text class="tick-label" x="51" y="202.8" text-anchor="end">400</text><line class="grid" x1="58" x2="298" y1="152.4" y2="152.4" /><line class="tick" x1="54" x2="58" y1="152.4" y2="152.4" /><text class="tick-label" x="51" y="155.6" text-anchor="end">600</text><line class="grid" x1="58" x2="298" y1="105.2" y2="105.2" /><line class="tick" x1="54" x2="58" y1="105.2" y2="105.2" /><text class="tick-label" x="51" y="108.4" text-anchor="end">800</text><line class="tick" x1="54" x2="58" y1="58.0" y2="58.0" /><text class="tick-label" x="51" y="61.2" text-anchor="end">1,000</text><rect x="90.0" y="93.9" width="56.0" height="200.1" fill="#1f77b4" /><text class="bar-label" x="118.0" y="88.9" text-anchor="middle">848 (72.3%)</text><line class="tick" x1="118.0" x2="118.0" y1="294" y2="298" /><text class="tick-label" x="118.0" y="309" text-anchor="middle">Heat pump only</text><rect x="210.0" y="217.3" width="56.0" height="76.7" fill="#ff7f0e" /><text class="bar-label" x="238.0" y="212.3" text-anchor="middle">325 (27.7%)</text><line class="tick" x1="238.0" x2="238.0" y1="294" y2="298" /><text class="tick-label" x="238.0" y="309" text-anchor="middle">Solar + heat pump</text><rect class="spine" x="58" y="58" width="240" height="236" /><text class="axis-label" x="18" y="176.0" text-anchor="middle" transform="rotate(-90 18 176.0)">Addresses</text><text class="subplot-title" x="492.0" y="50" text-anchor="middle">Order for Homes with Both (n=325)</text><line class="tick" x1="362" x2="366" y1="294.0" y2="294.0" /><text class="tick-label" x="359" y="297.2" text-anchor="end">0</text><line class="grid" x1="366" x2="618" y1="246.8" y2="246.8" /><line class="tick" x1="362" x2="366" y1="246.8" y2="246.8" /><text class="tick-label" x="359" y="250.0" text-anchor="end">50</text><line class="grid" x1="366" x2="618" y1="199.6" y2="199.6" /><line class="tick" x1="362" x2="366" y1="199.6" y2="199.6" /><text class="tick-label" x="359" y="202.8" text-anchor="end">100</text><line class="grid" x1="366" x2="618" y1="152.4" y2="152.4" /><line class="tick" x1="362" x2="366" y1="152.4" y2="152.4" /><text class="tick-label" x="359" y="155.6" text-anchor="end">150</text><line class="grid" x1="366" x2="618" y1="105.2" y2="105.2" /><line class="tick" x1="362" x2="366" y1="105.2" y2="105.2" /><text class="tick-label" x="359" y="108.4" text-anchor="end">200</text><line class="tick" x1="362" x2="366" y1="58.0" y2="58.0" /><text class="tick-label" x="359" y="61.2" text-anchor="end">250</text><rect x="386.2" y="101.4" width="43.7" height="192.6" fill="#1f77b4" /><text class="bar-label" x="408.0" y="96.4" text-anchor="middle">204 (63%)</text><line class="tick" x1="408.0" x2="408.0" y1="294" y2="298" /><text class="tick-label" x="408.0" y="309" text-anchor="middle">Solar first</text><rect x="470.2" y="222.3" width="43.7" height="71.7" fill="#1f77b4" /><text class="bar-label" x="492.0" y="217.3" text-anchor="middle">76 (23%)</text><line class="tick" x1="492.0" x2="492.0" y1="294" y2="298" /><text class="tick-label" x="492.0" y="309" text-anchor="middle">Same year</text><rect x="554.2" y="251.5" width="43.7" height="42.5" fill="#1f77b4" /><text class="bar-label" x="576.0" y="246.5" text-anchor="middle">45 (14%)</text><line class="tick" x1="576.0" x2="576.0" y1="294" y2="298" /><text class="tick-label" x="576.0" y="309" text-anchor="middle">HP first</text><rect class="spine" x="366" y="58" width="252" height="236" />
 </svg>
